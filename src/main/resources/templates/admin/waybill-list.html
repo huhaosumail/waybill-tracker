@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>运单管理 - 运单追踪</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container container-wide">
+      <a class="brand" th:href="@{/admin/waybills}">📦 运单管理</a>
+      <nav style="display:flex;gap:10px;align-items:center">
+        <a class="nav-link" th:href="@{/}">客户查货</a>
+        <form th:action="@{/admin/logout}" method="post" style="display:inline">
+          <button type="submit" class="btn btn-sm nav-link"
+                  style="background:transparent;border:none;cursor:pointer;color:rgba(255,255,255,0.9)">退出</button>
+        </form>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container container-wide">
+      <div class="toolbar">
+        <h1 style="font-size:1.4rem">运单列表</h1>
+        <a class="btn btn-primary" th:href="@{/admin/waybills/new}">+ 新建运单</a>
+      </div>
+
+      <div th:if="${successMsg != null}" class="alert alert-success" th:text="${successMsg}"></div>
+
+      <div class="card">
+        <div th:if="${#lists.isEmpty(waybills)}" class="empty-hint">
+          暂无运单，点击「新建运单」开始录入
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(waybills)}">
+          <table>
+            <thead>
+              <tr>
+                <th>运单号</th>
+                <th>寄件人</th>
+                <th>收件人</th>
+                <th>路线</th>
+                <th>状态</th>
+                <th>轨迹数</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="w : ${waybills}">
+                <td th:text="${w.trackingNo}"></td>
+                <td>
+                  <div th:text="${w.senderName}"></div>
+                  <div style="font-size:0.8rem;color:var(--muted)" th:text="${w.senderPhone}"></div>
+                </td>
+                <td>
+                  <div th:text="${w.receiverName}"></div>
+                  <div style="font-size:0.8rem;color:var(--muted)" th:text="${w.receiverPhone}"></div>
+                </td>
+                <td>
+                  <div th:text="${w.origin}"></div>
+                  <div style="font-size:0.8rem;color:var(--muted)">→ <span th:text="${w.destination}"></span></div>
+                </td>
+                <td>
+                  <span class="status-badge"
+                        th:classappend="' status-' + ${w.status.name()}"
+                        th:text="${w.status.label}"></span>
+                </td>
+                <td th:text="${#lists.size(w.nodes)}"></td>
+                <td>
+                  <div class="actions">
+                    <a class="btn btn-secondary btn-sm"
+                       th:href="@{/admin/waybills/{id}/edit(id=${w.id})}">编辑</a>
+                    <form th:action="@{/admin/waybills/{id}/delete(id=${w.id})}" method="post"
+                          onsubmit="return confirm('确定删除该运单？')">
+                      <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

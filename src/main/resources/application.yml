@@ -1,0 +1,28 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: waybill-tracker
+  datasource:
+    url: jdbc:mysql://localhost:3306/waybill?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: waybill
+    password: waybill
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+  thymeleaf:
+    cache: false
+  mvc:
+    format:
+      date-time: yyyy-MM-dd'T'HH:mm
+
+logging:
+  level:
+    com.ximalaya.waybill: INFO

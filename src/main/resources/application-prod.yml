@@ -1,0 +1,14 @@
+# 生产环境：通过环境变量注入，勿在仓库中写真实密码
+# SPRING_DATASOURCE_URL / SPRING_DATASOURCE_USERNAME / SPRING_DATASOURCE_PASSWORD
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  thymeleaf:
+    cache: true
+
+server:
+  # 若前面有 Nginx 反代，可改为 8080 等内网端口
+  port: ${SERVER_PORT:8090}
+  # Nginx 终结 HTTPS 后，让重定向与 Cookie 识别为 https
+  forward-headers-strategy: framework

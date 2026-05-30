@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${isEdit} ? '编辑运单' : '新建运单'">运单表单</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container container-wide">
+      <a class="brand" th:href="@{/admin/waybills}">📦 运单管理</a>
+      <a class="nav-link" th:href="@{/admin/waybills}">返回列表</a>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container container-wide">
+      <h1 style="font-size:1.4rem;margin-bottom:20px"
+          th:text="${isEdit} ? '编辑运单' : '新建运单'"></h1>
+
+      <div th:if="${errorMsg != null}" class="alert alert-error" th:text="${errorMsg}"></div>
+
+      <form th:action="@{/admin/waybills/save}" th:object="${form}" method="post">
+        <input type="hidden" th:field="*{id}"/>
+
+        <div class="card">
+          <h2 class="card-title">基本信息</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="trackingNo">运单号 *</label>
+              <input type="text" id="trackingNo" th:field="*{trackingNo}" required
+                     placeholder="如 WB20250529001"/>
+              <div class="field-error" th:if="${#fields.hasErrors('trackingNo')}"
+                   th:errors="*{trackingNo}"></div>
+            </div>
+            <div class="form-group">
+              <label for="status">当前状态 *</label>
+              <select id="status" th:field="*{status}">
+                <option th:each="s : ${T(com.ximalaya.waybill.entity.WaybillStatus).values()}"
+                        th:value="${s}" th:text="${s.label}"></option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="senderName">寄件人 *</label>
+              <input type="text" id="senderName" th:field="*{senderName}"/>
+              <div class="field-error" th:if="${#fields.hasErrors('senderName')}"
+                   th:errors="*{senderName}"></div>
+            </div>
+            <div class="form-group">
+              <label for="senderPhone">寄件人电话 *</label>
+              <input type="tel" id="senderPhone" th:field="*{senderPhone}"/>
+              <div class="field-error" th:if="${#fields.hasErrors('senderPhone')}"
+                   th:errors="*{senderPhone}"></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="receiverName">收件人 *</label>
+              <input type="text" id="receiverName" th:field="*{receiverName}"/>
+              <div class="field-error" th:if="${#fields.hasErrors('receiverName')}"
+                   th:errors="*{receiverName}"></div>
+            </div>
+            <div class="form-group">
+              <label for="receiverPhone">收件人电话 *</label>
+              <input type="tel" id="receiverPhone" th:field="*{receiverPhone}"/>
+              <div class="field-error" th:if="${#fields.hasErrors('receiverPhone')}"
+                   th:errors="*{receiverPhone}"></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="origin">始发地 *</label>
+              <input type="text" id="origin" th:field="*{origin}"
+                     placeholder="如 上海市浦东新区"/>
+              <div class="field-error" th:if="${#fields.hasErrors('origin')}"
+                   th:errors="*{origin}"></div>
+            </div>
+            <div class="form-group">
+              <label for="destination">目的地 *</label>
+              <input type="text" id="destination" th:field="*{destination}"
+                     placeholder="如 北京市朝阳区"/>
+              <div class="field-error" th:if="${#fields.hasErrors('destination')}"
+                   th:errors="*{destination}"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h2 class="card-title" style="margin-bottom:0">物流轨迹</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="addNodeBtn">+ 添加节点</button>
+          </div>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px">
+            按时间倒序展示（最新在上）。可手动录入多条轨迹节点。
+          </p>
+
+          <div id="nodesContainer">
+            <div class="node-block" th:each="node, stat : *{nodes}">
+              <button type="button" class="btn btn-danger btn-sm remove-node">删除</button>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>时间 *</label>
+                  <input type="datetime-local"
+                         th:field="*{nodes[__${stat.index}__].eventTime}"
+                         required/>
+                </div>
+                <div class="form-group">
+                  <label>地点 *</label>
+                  <input type="text" th:field="*{nodes[__${stat.index}__].location}"
+                         placeholder="如 南京转运中心" required/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>备注</label>
+                <input type="text" th:field="*{nodes[__${stat.index}__].remark}"
+                       placeholder="可选，如 快件已揽收"/>
+              </div>
+            </div>
+          </div>
+
+          <div id="emptyNodesHint" class="empty-hint"
+               th:style="${#lists.isEmpty(form.nodes)} ? '' : 'display:none'">
+            暂无轨迹节点，点击「添加节点」录入
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button type="submit" class="btn btn-primary">保存</button>
+          <a class="btn btn-secondary" th:href="@{/admin/waybills}">取消</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <template id="nodeTemplate">
+    <div class="node-block">
+      <button type="button" class="btn btn-danger btn-sm remove-node">删除</button>
+      <div class="form-row">
+        <div class="form-group">
+          <label>时间 *</label>
+          <input type="datetime-local" name="nodes[IDX].eventTime" required/>
+        </div>
+        <div class="form-group">
+          <label>地点 *</label>
+          <input type="text" name="nodes[IDX].location" placeholder="如 南京转运中心" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>备注</label>
+        <input type="text" name="nodes[IDX].remark" placeholder="可选"/>
+      </div>
+    </div>
+  </template>
+
+  <script th:src="@{/js/waybill-form.js}"></script>
+</body>
+</html>

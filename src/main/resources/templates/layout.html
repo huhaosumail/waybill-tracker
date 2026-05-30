@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${pageTitle != null ? pageTitle + ' - 运单追踪' : '运单追踪'}">运单追踪</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <header class="site-header" th:if="${hideHeader == null}">
+    <div class="container" th:classappend="${wideHeader != null ? ' container-wide' : ''}">
+      <a class="brand" th:href="@{/}">📦 运单追踪</a>
+      <nav>
+        <a class="nav-link" th:href="@{/}" th:if="${showTrackLink != null}">客户查货</a>
+        <a class="nav-link" th:href="@{/admin/waybills}" th:if="${showAdminLink != null}">后台管理</a>
+        <form th:if="${showLogout != null}" th:action="@{/admin/logout}" method="post" style="display:inline">
+          <button type="submit" class="btn btn-sm nav-link" style="background:transparent;border:none;cursor:pointer">退出</button>
+        </form>
+      </nav>
+    </div>
+  </header>
+  <main class="page-main">
+    <div th:replace="${content}">Content</div>
+  </main>
+</body>
+</html>

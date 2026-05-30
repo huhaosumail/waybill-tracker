@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>运单查询 - 运单追踪</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" th:href="@{/}">📦 运单追踪</a>
+      <a class="nav-link" th:href="@{/admin/login}">管理后台</a>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="card">
+        <h1 class="card-title">查询运单</h1>
+        <form class="search-box" method="get" th:action="@{/track}">
+          <input type="text" name="no" placeholder="请输入运单号" th:value="${trackingNo}"
+                 autofocus required/>
+          <button type="submit" class="btn btn-primary">查询</button>
+        </form>
+      </div>
+
+      <div th:if="${errorMsg != null}" class="alert alert-error" th:text="${errorMsg}"></div>
+
+      <div th:if="${found != null and found}">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+            <div>
+              <div style="font-size:0.85rem;color:var(--muted)">运单号</div>
+              <div style="font-size:1.2rem;font-weight:700" th:text="${waybill.trackingNo}"></div>
+            </div>
+            <span class="status-badge"
+                  th:classappend="' status-' + ${waybill.status.name()}"
+                  th:text="${waybill.status.label}"></span>
+          </div>
+
+          <div class="route-info">
+            <div class="route-point">
+              <div class="label">发货地</div>
+              <div class="value" th:text="${waybill.origin}"></div>
+            </div>
+            <div class="route-arrow">→</div>
+            <div class="route-point">
+              <div class="label">目的地</div>
+              <div class="value" th:text="${waybill.destination}"></div>
+            </div>
+          </div>
+
+          <h2 class="card-title">物流轨迹</h2>
+          <div th:if="${#lists.isEmpty(waybill.nodes)}" class="empty-hint">暂无轨迹信息</div>
+          <div class="timeline" th:unless="${#lists.isEmpty(waybill.nodes)}">
+            <div class="timeline-item" th:each="node : ${waybill.nodes}">
+              <div class="timeline-dot"></div>
+              <div class="timeline-time"
+                   th:text="${#temporals.format(node.eventTime, 'yyyy-MM-dd HH:mm')}"></div>
+              <div class="timeline-location" th:text="${node.location}"></div>
+              <div class="timeline-remark" th:if="${node.remark != null}" th:text="${node.remark}"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+  </footer>
+</body>
+</html>
